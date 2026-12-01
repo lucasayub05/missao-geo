@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Missão Geo — Geografia 1ª Série</title>
+<style>
+:root{--bg:#0b1020;--p:#18263d;--p2:#243754;--ink:#f3f7ff;--muted:#b3c1d6;--cyan:#55d8e8;--lime:#a8e063;--gold:#ffc857;--red:#ff8198;--line:#405575}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#203955,transparent 38%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial}header{text-align:center;padding:24px 16px 10px}.eyebrow{color:var(--cyan);font-weight:900;letter-spacing:.15em;font-size:.8rem}h1{font-size:clamp(2rem,6vw,3.2rem);margin:6px}header p,.muted{color:var(--muted)}.wrap{max-width:1000px;margin:auto;padding:12px 16px 45px}.panel{background:linear-gradient(145deg,#1b2a43,#111c30);border:1px solid var(--line);border-radius:18px;padding:clamp(15px,3vw,23px);margin:12px 0}.hidden{display:none!important}.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.pill{background:#263956;border:1px solid var(--line);padding:6px 11px;border-radius:99px;font-size:.9rem}.bar{height:8px;background:#293a56;border-radius:10px;flex:1;min-width:100px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tab,button{font:inherit;font-weight:800;cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 14px}.tab{background:#17243a;color:var(--muted)}.tab.active{background:#155065;color:white;border-color:var(--cyan)}.tab:disabled{opacity:.38;cursor:not-allowed}button{background:var(--cyan);color:#071522}.secondary{background:#2a3c59;color:white}.gold{background:var(--gold);color:#241900}.choice{display:block;width:100%;text-align:left;background:#263956;color:white;margin:8px 0}.choice:disabled{opacity:.6;cursor:default}
+.field{display:grid;gap:5px;margin:12px 0}.field input,.answer{padding:12px;border-radius:9px;background:#0c1728;border:1px solid var(--line);color:white;max-width:430px;font:inherit}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.teacher,.room{background:#101a2c;border:1px dashed #607b9b;border-radius:14px;padding:14px;margin:14px 0}.drawn{color:var(--gold);font-size:1.15rem;font-weight:850;min-height:55px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:650px;margin:18px auto}.cell{min-height:92px;background:#263956;color:white;border-color:#536b8b}.cell.marked{background:#24513f;border:2px solid var(--lime)}.cell:disabled{opacity:.8}.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.mem{min-height:108px;background:#263956;color:white;font-size:.92rem}.mem.open{background:#155065;color:white}.mem.done{background:#28513f;color:white}.question{font-size:1.13rem;font-weight:800;margin:14px 0}.feedback{padding:12px;border-radius:10px;background:#10323a;margin-top:12px}.bad{background:#422733;color:#ffe0e7}.good{background:#153d32;color:#e1ffed}.room h3{color:var(--gold);margin:0 0 6px}.codebox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.history{background:#101a2c;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:14px}.history ul{margin:7px 0;padding-left:20px}.history li{margin:4px 0;color:#ffd9e1}footer{text-align:center;color:var(--muted);font-size:.85rem;margin:22px}
+@media(max-width:600px){.memory{grid-template-columns:repeat(3,1fr)}.cell{min-height:82px;font-size:.88rem}.panel{padding:15px}}
+</style></head><body>
+<header><div class="eyebrow">GEOGRAFIA • 1ª SÉRIE DO ENSINO MÉDIO</div><h1>MISSÃO GEO</h1><p>Reconheça conceitos, encontre relações e resolva enigmas para concluir a missão.</p></header>
+<main class="wrap">
+<div class="top"><span class="pill" id="who">Participante: não identificado</span><div class="bar"><i id="progress"></i></div><span class="pill">Pontos: <b id="score">0</b></span><span class="pill">Erros: <b id="errors">0</b></span></div>
+<section class="panel" id="start"><h2>Antes de começar</h2><p class="muted">Digite seu nome. Se estiver em dupla, escrevam os dois nomes.</p><div class="field"><label>Nome do participante / dupla</label><input id="name" placeholder="Ex.: Ana e Pedro"></div><button onclick="begin()">Iniciar missão</button></section>
+<div id="game" class="hidden">
+<nav><button class="tab active" id="t0">1. Bingo</button><button class="tab" id="t1" disabled>2. Memória 🔒</button><button class="tab" id="t2" disabled>3. Escape room 🔒</button></nav>
+<section class="panel" id="s0"><h2>01 — Bingo de conceitos</h2><p class="muted">O professor sorteia uma definição. Leia com atenção e clique no conceito correspondente da sua cartela. O sistema confere a resposta.</p>
+<div class="controls"><button onclick="newCard()">Gerar minha cartela</button></div>
+<div class="teacher"><b>Painel de sorteio do professor</b><p class="muted">Clique para sortear uma definição. Leia-a em voz alta; os alunos procuram o conceito correspondente.</p><div class="drawn" id="drawn">Aguardando o primeiro sorteio.</div><div class="controls"><button class="gold" id="drawBtn" onclick="draw()">Sortear definição</button></div><span class="muted" id="drawCount">0 definições sorteadas</span></div>
+<div class="grid" id="card"></div><p class="muted" id="bmsg">Para concluir, faça uma linha, coluna ou diagonal correta.</p><button id="bnext" disabled onclick="finishBingo()">Concluir Bingo e avançar</button></section>
+<section class="panel hidden" id="s1"><h2>02 — Jogo da memória</h2><p class="muted">Encontre os oito pares entre conceito e definição. Cada tentativa incorreta é registrada.</p><div class="top"><span class="pill">Pares: <b id="pairs">0/8</b></span><span class="pill">Tentativas: <b id="moves">0</b></span></div><div class="memory" id="memory"></div><p class="muted" id="mmsg">Selecione duas cartas por vez.</p><div class="controls"><button id="mnext" disabled onclick="finishMemory()">Concluir memória e avançar</button></div></section>
+<section class="panel hidden" id="s2"><h2>03 — Escape room: o planeta em alerta</h2><p class="muted">Uma falha no centro de monitoramento bloqueou o sistema de emergência. Explore as pistas, resolva os mecanismos e recupere os cinco códigos para reativar o painel.</p><div class="room" id="room"><h3 id="rtitle"></h3><span class="pill" id="rprogress"></span><div class="question" id="rq"></div><div id="puzzle"></div><div id="rfeedback"></div></div><button id="rnext" class="gold hidden" onclick="nextRiddle()">Abrir próxima sala</button><div id="final" class="hidden"></div></section>
+<div class="history"><b>Registro de erros</b><p class="muted">Cada erro desconta 2 pontos. O histórico mostra onde ocorreu.</p><ul id="errorList"><li>Nenhum erro registrado.</li></ul></div>
+</div><footer>Missão Geo • O avanço é liberado somente após concluir cada fase.</footer></main>
+<script>
+const definitions=[
+["Tempo atmosférico","Condições da atmosfera em curto período, como chuva, temperatura e vento de hoje."],
+["Clima","Padrões médios da atmosfera observados durante muitos anos em uma região."],
+["Clima equatorial","Clima com temperaturas elevadas e chuvas abundantes durante todo o ano."],
+["Clima tropical","Clima com temperaturas elevadas e duas estações bem definidas: uma chuvosa e outra seca."],
+["Clima semiárido","Clima com chuvas escassas e irregulares e temperaturas elevadas."],
+["Clima subtropical","Clima com maior variação de temperatura ao longo do ano e chuvas bem distribuídas."],
+["Efeito estufa","Fenômeno natural que retém parte do calor na atmosfera e ajuda a manter condições adequadas à vida."],
+["Aquecimento global","Aumento da temperatura média do planeta associado à intensificação do efeito estufa."],
+["Projeção cilíndrica","Representação cartográfica obtida pela projeção da superfície terrestre sobre um cilindro."],
+["Projeção cônica","Representação cartográfica obtida pela projeção da superfície terrestre sobre um cone."],
+["Projeção azimutal","Representação cartográfica feita sobre um plano, geralmente tangente a um ponto da Terra."],
+["Mapa quantitativo","Mapa que representa valores numéricos, como densidade demográfica."],
+["Mapa qualitativo","Mapa que representa categorias ou tipos de fenômenos, sem expressar quantidades numéricas."],
+["Efeito Coriolis","Desvio aparente dos movimentos do ar e de outros corpos associado à rotação terrestre."],
+["Sol da Meia-Noite","Fenômeno em que o Sol permanece visível durante a noite em áreas próximas aos círculos polares."],
+["Rotação terrestre","Movimento da Terra em torno do próprio eixo."],
+["Translação terrestre","Movimento da Terra ao redor do Sol."],
+["Consumo sustentável","Forma de consumir que considera limites dos recursos naturais e impactos da produção e do descarte."],
+["Reduzir","Diminuir o consumo, evitando compras desnecessárias e desperdício."],
+["Reutilizar","Usar novamente um produto ou material, prolongando sua vida útil."],
+["Reciclar","Transformar materiais descartados em matéria-prima ou novos produtos."],
+["Fast Fashion","Modelo de produção e consumo de roupas com baixo custo, compra frequente e rápida substituição."],
+["Soft Power","Capacidade de um país atrair admiração e influência por meio de cultura, valores e instituições."],
+["Sportwashing","Uso de eventos esportivos para melhorar a imagem de governos ou instituições e desviar a atenção de problemas."],
+["Xenofobia","Rejeição ou hostilidade contra pessoas estrangeiras ou percebidas como de fora."],
+["Impermeabilização do solo","Cobertura do solo por asfalto e construções, reduzindo a infiltração da água."]
+];
+let score=0,errors=0,name="",card=[],marked=new Set(),drawPool=[],drawn=[],current=null,deck=[],first=null,locked=false,moves=0,matched=0,ri=0,roomSolved=false,wrongLog=[];
+function begin(){name=document.getElementById("name").value.trim()||"Participante";document.getElementById("who").textContent="Participante: "+name;document.getElementById("start").classList.add("hidden");document.getElementById("game").classList.remove("hidden");newCard();resetMemory();renderPuzzle();upd()}
+function upd(){document.getElementById("score").textContent=score;document.getElementById("errors").textContent=errors;document.getElementById("progress").style.width=Math.min(100,score/100*100)+"%"}
+function mistake(where){errors++;score=Math.max(0,score-2);wrongLog.push(where);document.getElementById("errorList").innerHTML=wrongLog.map(x=>"<li>"+esc(x)+" (−2 pontos)</li>").join("");upd()}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function newCard(){card=shuffle(definitions.map(x=>x[0])).slice(0,9);marked.clear();drawn=[];drawPool=shuffle(definitions);current=null;document.getElementById("drawn").textContent="Aguardando o primeiro sorteio.";document.getElementById("drawCount").textContent="0 definições sorteadas";document.getElementById("drawBtn").disabled=false;document.getElementById("bnext").disabled=true;document.getElementById("bmsg").textContent="Clique em Sortear definição. Marque somente o conceito correspondente.";renderCard()}
+function renderCard(){document.getElementById("card").innerHTML=card.map((x,i)=>`<button class="cell ${marked.has(i)?"marked":""}" ${marked.has(i)?"disabled":""} onclick="chooseConcept(${i})">${esc(x)}<br><small>${marked.has(i)?"✓ correto":"selecionar"}</small></button>`).join("")}
+function draw(){if(!drawPool.length){document.getElementById("drawn").textContent="Todas as definições já foram sorteadas.";document.getElementById("drawBtn").disabled=true;return}current=drawPool.pop();drawn.push(current[0]);document.getElementById("drawn").textContent=current[1];document.getElementById("drawCount").textContent=drawn.length+" definições sorteadas";document.getElementById("bmsg").textContent="Qual conceito da cartela corresponde à definição sorteada?"}
+function chooseConcept(i){if(!current){document.getElementById("bmsg").textContent="Aguarde o professor sortear uma definição.";return}if(marked.has(i))return;if(card[i]===current[0]){marked.add(i);score+=1;document.getElementById("bmsg").textContent="Correto! "+card[i]+" corresponde à definição sorteada. (+1 ponto)";renderCard();upd();if(hasBingo()){document.getElementById("bmsg").textContent="BINGO! Linha, coluna ou diagonal completa. Fase concluída.";document.getElementById("bnext").disabled=false}}else{mistake("Bingo — definição: "+current[0]+"; conceito marcado: "+card[i]);document.getElementById("bmsg").textContent="Não corresponde. Leia novamente a definição e tente outro conceito. (−2 pontos)"}}
+function hasBingo(){let ls=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];return ls.some(l=>l.every(i=>marked.has(i)))}
+function finishBingo(){score+=10;upd();document.getElementById("t1").disabled=false;document.getElementById("t1").textContent="2. Memória";show(1)}
+function show(n){if(n===1&&document.getElementById("t1").disabled||n===2&&document.getElementById("t2").disabled)return;[0,1,2].forEach(i=>{document.getElementById("s"+i).classList.toggle("hidden",i!==n);document.getElementById("t"+i).classList.toggle("active",i===n)})}
+function resetMemory(){deck=shuffle(definitions.slice(0,8).map((p,i)=>[{id:i,txt:p[0]},{id:i,txt:p[1]}]).flat());first=null;locked=false;moves=matched=0;document.getElementById("pairs").textContent="0/8";document.getElementById("moves").textContent="0";document.getElementById("mnext").disabled=true;renderMemory()}
+function renderMemory(){document.getElementById("memory").innerHTML=deck.map((c,i)=>`<button class="mem ${c.done?"done":c.open?"open":""}" onclick="flip(${i})">${c.done||c.open?esc(c.txt):"?"}</button>`).join("")}
+function flip(i){if(locked||deck[i].done||deck[i].open)return;deck[i].open=true;renderMemory();if(first===null){first=i;return}moves++;document.getElementById("moves").textContent=moves;let a=deck[first],b=deck[i];if(a.id===b.id){a.done=b.done=true;matched++;score+=2;document.getElementById("pairs").textContent=matched+"/8";document.getElementById("mmsg").textContent="Par correto! (+2 pontos)";first=null;renderMemory();upd();if(matched===8){document.getElementById("mmsg").textContent="Todos os pares encontrados. Fase concluída!";document.getElementById("mnext").disabled=false}}else{mistake("Jogo da memória — par incorreto na tentativa "+moves);document.getElementById("mmsg").textContent="Essas cartas não formam um par. Tente novamente. (−2 pontos)";locked=true;let old=first;first=null;setTimeout(()=>{deck[old].open=false;deck[i].open=false;locked=false;renderMemory()},950)}}
+function finishMemory(){score+=10;upd();document.getElementById("t2").disabled=false;document.getElementById("t2").textContent="3. Escape room";show(2)}
+const puzzles=[
+{title:"Sala 1 — Centro meteorológico",story:"O registro de uma estação mostra chuva intensa ocorrendo nesta tarde. O sistema pede que você classifique o registro antes de abrir o armário de dados.",q:"Arraste mentalmente a diferença: este registro é um exemplo de…",type:"sort",opts:["Tempo atmosférico","Clima"],a:0,why:"É tempo atmosférico: descreve uma condição momentânea." ,code:"TEMPO"},
+{title:"Sala 2 — Arquivo cartográfico",story:"Há três mapas no arquivo. O terminal mostra números de habitantes por quilômetro quadrado e pede o tipo de mapa.",q:"Digite o tipo de informação representada: QUALITATIVA ou QUANTITATIVA.",type:"input",a:"QUANTITATIVA",why:"Densidade demográfica é um valor numérico; portanto, o mapa é quantitativo.",code:"MAPA"},
+{title:"Sala 3 — Sala de navegação",story:"O painel de ventos está sem orientação. Para liberar a bússola, identifique o desvio provocado pela rotação terrestre.",q:"Complete: no Hemisfério Norte, os ventos são desviados para a ______.",type:"input",a:"DIREITA",why:"Pelo Efeito Coriolis, o desvio é para a direita no Hemisfério Norte e para a esquerda no Hemisfério Sul.",code:"CORIOLIS"},
+{title:"Sala 4 — Depósito de recursos",story:"O depósito está cheio de resíduos. Três compartimentos precisam ser ativados na ordem correta para reduzir os impactos do consumo.",q:"Organize os 3 Rs na sequência correta. Digite as três palavras separadas por hífen.",type:"input",a:"REDUZIR-REUTILIZAR-RECICLAR",why:"A sequência é reduzir (evitar consumo), reutilizar (usar novamente) e reciclar (transformar o material).",code:"SUSTENTAR"},
+{title:"Sala 5 — Sala de relações internacionais",story:"O último terminal exibe uma campanha esportiva usada por um governo para melhorar sua imagem pública enquanto denúncias de violações de direitos ficam em segundo plano.",q:"Qual conceito identifica essa estratégia? Digite uma palavra.",type:"input",a:"SPORTWASHING",why:"Sportwashing é o uso do esporte e de grandes eventos para melhorar a imagem de governos ou instituições e desviar a atenção de problemas.",code:"LIBERDADE"}
+];
+const riddlesGate=[
+{q:"O que fica maior quanto mais você tira dele?",a:"BURACO",code:"4827"},
+{q:"Tenho cidades, mas não tenho casas; tenho rios, mas não tenho água. O que sou?",a:"MAPA",code:"1639"},
+{q:"O que tem ponteiro, mas não aponta caminhos; tem números, mas não faz contas?",a:"RELOGIO",code:"7052"},
+{q:"Quanto mais seca, mais molhada fica. O que é?",a:"TOALHA",code:"2914"},
+{q:"O que sobe e desce, mas permanece no mesmo lugar?",a:"ESCADA",code:"8361"},
+{q:"Tem folhas, mas não é árvore; tem capa, mas não é roupa. O que é?",a:"LIVRO",code:"5148"},
+{q:"O que pode atravessar uma janela sem quebrá-la?",a:"LUZ",code:"9273"},
+{q:"O que tem muitos dentes, mas não consegue morder?",a:"PENTE",code:"6405"}
+];
+let gatePick=null;
+function normalizeGate(s){return s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"")}
+function showGate(){
+ document.getElementById("room").classList.add("hidden");
+ document.getElementById("rnext").classList.add("hidden");
+ const f=document.getElementById("final"); f.classList.remove("hidden");
+ gatePick=riddlesGate[Math.floor(Math.random()*riddlesGate.length)];
+ f.innerHTML=`<h2>Etapa final — Validação com o professor</h2>
+ <p>Você concluiu o Escape Room! Antes de revelar sua pontuação, resolva a charada abaixo e diga a resposta ao professor.</p>
+ <div class="room"><span class="pill">Desafio de encerramento</span><div class="question">${gatePick.q}</div>
+ <p class="muted">Não digite a resposta aqui. Diga-a ao professor. Se estiver correta, ele fornecerá um código numérico.</p>
+ <label for="teacherCode">Código fornecido pelo professor</label><div class="codebox"><input class="answer" id="teacherCode" inputmode="numeric" maxlength="4" placeholder="4 dígitos"><button onclick="unlockResult()">Validar código</button></div>
+ <div id="gateFeedback"></div></div>`;
+}
+function unlockResult(){
+ const entered=(document.getElementById("teacherCode").value||"").replace(/\\D/g,"");
+ const box=document.getElementById("gateFeedback");
+ if(entered===gatePick.code){
+  box.innerHTML=`<div class="feedback good"><b>Código correto. Resultado liberado!</b></div>`;
+  setTimeout(()=>showResult(),450);
+ }else{
+  mistake("Validação final — código incorreto");
+  box.innerHTML=`<div class="feedback bad">Código incorreto. Confira com o professor. (−2 pontos)</div>`;
+ }
+}
+function showResult(){
+ const f=document.getElementById("final");
+ f.innerHTML=`<h2>Missão concluída!</h2><p>Parabéns, ${esc(name)}! Você concluiu as três fases e validou o resultado com o professor.</p><h2 style="color:var(--lime)">Pontuação final: ${score}</h2><p>Total de erros: <b>${errors}</b></p><p>O histórico de erros está registrado acima.</p><button onclick="window.print()">Imprimir / salvar resultado em PDF</button>`;
+}
+function renderPuzzle(){let p=puzzles[ri];roomSolved=false;document.getElementById("rtitle").textContent=p.title;document.getElementById("rprogress").textContent="Sala "+(ri+1)+" de 5";document.getElementById("rq").textContent=p.story+" "+p.q;let area=document.getElementById("puzzle");if(p.type==="sort"){area.innerHTML=p.opts.map((x,i)=>`<button class="choice" onclick="checkPuzzle(${i})">${x}</button>`).join("")}else{area.innerHTML=`<div class="codebox"><input class="answer" id="panswer" placeholder="Digite sua resposta"><button onclick="checkInput()">Desbloquear</button></div><p class="muted">Atenção à escrita. Espaços e acentos serão desconsiderados.</p>`}document.getElementById("rfeedback").innerHTML="";document.getElementById("rnext").classList.add("hidden")}
+function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function checkPuzzle(i){let p=puzzles[ri];document.querySelectorAll("#puzzle button").forEach(b=>b.disabled=true);if(i===p.a)solveRoom();else{mistake(p.title+" — classificação incorreta");document.getElementById("rfeedback").innerHTML=`<div class="feedback bad">Classificação incorreta. (−2 pontos) ${p.why}<br><button class="secondary" onclick="renderPuzzle()">Tentar novamente</button></div>`}}
+function checkInput(){let p=puzzles[ri],v=normalize(document.getElementById("panswer").value);if(v===normalize(p.a))solveRoom();else{mistake(p.title+" — código ou resposta incorreta");document.getElementById("rfeedback").innerHTML=`<div class="feedback bad">Código incorreto. (−2 pontos) ${p.why}<br><button class="secondary" onclick="renderPuzzle()">Tentar novamente</button></div>`}}
+function solveRoom(){let p=puzzles[ri];roomSolved=true;score+=10;upd();document.getElementById("rfeedback").innerHTML=`<div class="feedback good"><b>Mecanismo liberado! Código recuperado: ${p.code}</b><br>${p.why}<br>+10 pontos</div>`;document.getElementById("rnext").classList.remove("hidden");document.querySelectorAll("#puzzle button").forEach(b=>b.disabled=true)}
+function nextRiddle(){if(!roomSolved)return;ri++;if(ri<puzzles.length)renderPuzzle();else{showGate();upd()}}
+</script></body></html>
